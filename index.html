@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador Antes e Depois</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1a1a1a;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 800px;
+            max-width: 90vw;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .container.is-fullscreen {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            height: 100vh !important;
+            aspect-ratio: unset !important;
+            border-radius: 0 !important;
+        }
+
+        .image {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        .image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .before { z-index: 1; }
+
+        .after {
+            z-index: 2;
+            clip-path: inset(0 50% 0 0);
+        }
+
+        .divider {
+            position: absolute;
+            top: 0; left: 50%;
+            width: 3px; height: 100%;
+            background: white;
+            transform: translateX(-50%);
+            z-index: 10;
+            pointer-events: none;
+            box-shadow: 0 0 8px rgba(0,0,0,0.4);
+            transition: opacity 0.4s ease;
+        }
+
+        .handle {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px; height: 44px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid #333;
+            box-shadow: 0 0 12px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .slider {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            cursor: ew-resize;
+            z-index: 20;
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+
+        .label {
+            position: absolute;
+            top: 14px;
+            color: white;
+            background-color: rgba(0,0,0,0.55);
+            padding: 5px 12px;
+            border-radius: 4px;
+            z-index: 15;
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: opacity 0.4s ease;
+        }
+
+        .label-before { left: 14px; }
+        .label-after  { right: 14px; opacity: 0; }
+
+        /* Botão fullscreen */
+        .btn-fullscreen {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            z-index: 25;
+            background: rgba(0,0,0,0.55);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, background 0.2s ease;
+        }
+
+        .btn-fullscreen:hover { background: rgba(0,0,0,0.82); }
+
+        .btn-fullscreen svg {
+            width: 15px; height: 15px;
+            fill: white;
+            flex-shrink: 0;
+        }
+
+        .btn-fullscreen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="container">
+
+        <div class="image before">
+            <img src="antes.jpg" alt="Antes" draggable="false">
+        </div>
+
+        <div class="image after" id="after-img">
+            <img src="depois.jpg" alt="Depois" draggable="false">
+        </div>
+
+        <div class="divider" id="divider">
+            <div class="handle">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5l-5 7 5 7M16 5l5 7-5 7" stroke="#444" stroke-width="2.2"
+                          stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </div>
+        </div>
+
+        <input type="range" min="0" max="100" value="50" class="slider" id="slider">
+
+        <div class="label label-before" id="label-before">Antes</div>
+        <div class="label label-after"  id="label-after">Depois</div>
+
+        <button class="btn-fullscreen" id="btn-fullscreen" title="Tela cheia">
+            <svg id="icon-expand" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 4h-4v2h6v-6h-2v4z"/>
+            </svg>
+            <svg id="icon-compress" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none">
+                <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
+            </svg>
+            <span id="btn-label">Tela cheia</span>
+        </button>
+    </div>
+
+    <script>
+        const slider        = document.getElementById('slider');
+        const afterImg      = document.getElementById('after-img');
+        const divider       = document.getElementById('divider');
+        const labelBefore   = document.getElementById('label-before');
+        const labelAfter    = document.getElementById('label-after');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const iconExpand    = document.getElementById('icon-expand');
+        const iconCompress  = document.getElementById('icon-compress');
+        const btnLabel      = document.getElementById('btn-label');
+        const container     = document.getElementById('container');
+
+        function update(value) {
+            const v = Number(value);
+
+            afterImg.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+            divider.style.left = v + '%';
+
+            const revealed = v >= 95;
+
+            labelBefore.style.opacity = revealed ? '0' : '1';
+            labelAfter.style.opacity  = revealed ? '1' : '0';
+            divider.style.opacity     = revealed ? '0' : '1';
+
+            btnFullscreen.classList.toggle('visible', revealed);
+        }
+
+        slider.addEventListener('input', (e) => update(e.target.value));
+
+        /* --- Fullscreen --- */
+        let isFullscreen = false;
+
+        btnFullscreen.addEventListener('click', () => {
+            if (!isFullscreen) {
+                (container.requestFullscreen || container.webkitRequestFullscreen).call(container);
+            } else {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            }
+        });
+
+        function onFSChange() {
+            isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            container.classList.toggle('is-fullscreen', isFullscreen);
+            iconExpand.style.display   = isFullscreen ? 'none'  : 'block';
+            iconCompress.style.display = isFullscreen ? 'block' : 'none';
+            btnLabel.textContent       = isFullscreen ? 'Sair'  : 'Tela cheia';
+        }
+
+        document.addEventListener('fullscreenchange', onFSChange);
+        document.addEventListener('webkitfullscreenchange', onFSChange);
+
+        update(50);
+    </script>
+
+</body>
+</html>
